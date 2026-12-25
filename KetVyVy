@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b0e">
+<title>KET VYVY | Smart Vault</title>
+
+<style>
+:root {
+ --bg:#090b0e;
+ --box:#151a1e;
+ --gold:#d9b96e;
+ --gold2:#f4dfaa;
+ --text:#f5f1e7;
+ --muted:#a0a6a8;
+ --line:#343b3e;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+.app{max-width:480px;margin:auto;padding:20px 16px 100px}
+header{text-align:center;padding:15px 0 25px}
+.logo{font-size:24px;color:var(--gold);font-weight:900;letter-spacing:4px}
+.sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:8px}
+h2{font-size:21px;margin:20px 0 8px}
+small,.muted{color:var(--muted)}
+.card{
+ background:linear-gradient(145deg,#20272a,#111619);
+ border:1px solid #655332;border-radius:17px;
+ padding:17px;margin:12px 0;
+}
+.vault{
+ height:180px;width:180px;margin:20px auto;
+ border:7px solid #a58a51;border-radius:20px;
+ background:linear-gradient(135deg,#343b3c,#101416);
+ display:grid;place-items:center;
+ box-shadow:inset 0 0 30px #000,0 12px 30px #0008;
+}
+.vault span{font-size:65px;color:var(--gold)}
+.gold{color:var(--gold2)}
+button{
+ border:1px solid #9d8149;border-radius:12px;
+ background:linear-gradient(135deg,#e6cc8c,#a98747);
+ color:#17140e;font-weight:800;padding:13px;
+ cursor:pointer;font-size:12px;
+}
+button:active{transform:scale(.97)}
+.btn{width:100%;margin:6px 0}
+.secondary{
+ background:#1b2225;color:var(--gold2);
+ border:1px solid #685735;
+}
+.danger{background:#391c1e;color:#ffb5b5;border-color:#794447}
+input,select{
+ width:100%;padding:13px;margin:7px 0 12px;
+ border-radius:10px;border:1px solid #444c4e;
+ background:#0b1012;color:white;font-size:14px;
+}
+label{font-size:11px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#111719;border:1px solid var(--line);
+ border-radius:13px;padding:13px}
+.stat strong{display:block;font-size:18px;color:var(--gold2);margin-top:8px}
+.family{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.member{text-align:center;background:#111719;padding:12px 3px;border-radius:13px;border:1px solid var(--line)}
+.avatar{width:42px;height:42px;margin:auto;border-radius:50%;
+ background:linear-gradient(135deg,#e5cb8d,#98783c);
+ color:#17140e;display:grid;place-items:center;font-weight:bold;font-size:17px}
+.member small{display:block;margin-top:8px;font-size:10px}
+.row{padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row b{font-size:13px}
+.row small{display:block;margin-top:5px;font-size:10px}
+.actions{display:flex;gap:6px;margin-top:9px}
+.actions button{flex:1;padding:9px 5px;font-size:10px}
+nav{
+ position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+ width:min(480px,100%);display:grid;grid-template-columns:repeat(5,1fr);
+ background:#101517f5;border-top:1px solid #41494a;
+ padding:10px 3px calc(10px + env(safe-area-inset-bottom));
+}
+nav button{background:none;border:0;color:#aaa;padding:6px 0;font-size:9px}
+nav button span{display:block;font-size:19px;margin-bottom:4px}
+nav button.active{color:var(--gold2)}
+.page{display:none}
+.page.active{display:block}
+.hidden{display:none!important}
+.notice{font-size:10px;line-height:1.6;color:#c8c2ad;background:#201e17;padding:12px;border-radius:10px;margin-top:12px}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">KET VYVY</div>
+ <div class="sub">SMART PRIVATE FAMILY VAULT</div>
+</header>
+
+<!-- ĐĂNG NHẬP -->
+<section id="login">
+ <div class="card" style="text-align:center;margin-top:50px">
+  <div style="font-size:45px">🔐</div>
+  <h2 class="gold">KÉT SẮT GIA ĐÌNH</h2>
+  <p class="muted">Xác thực quyền truy cập</p>
+  <input id="password" type="password" placeholder="Nhập mật khẩu">
+  <button class="btn" onclick="login()">MỞ KHÓA KÉT</button>
+  <p id="error" style="color:#ff8b8b;font-size:12px"></p>
+  <small>Mật khẩu demo ban đầu: 246810</small>
+ </div>
+</section>
+
+<div id="main" class="hidden">
+
+<!-- TRANG CHỦ -->
+<section id="home" class="page active">
+ <h2>Trung tâm bảo vệ tài sản</h2>
+ <div class="muted" id="clock"></div>
+
+ <div class="card" style="text-align:center">
+  <div class="gold">PERSONAL SMART VAULT</div>
+  <div class="vault"><span>✥</span></div>
+  <h3 class="gold">KÉT VYVY</h3>
+  <div style="color:#75d59c;font-size:11px">● HỆ THỐNG DEMO ĐANG HOẠT ĐỘNG</div>
+  <button class="btn" onclick="go('assets')">QUẢN LÝ TÀI SẢN</button>
+ </div>
+
+ <div class="grid">
+  <div class="stat"><small>TỔNG GIÁ TRỊ TÀI SẢN</small><strong id="total">0 ₫</strong></div>
+  <div class="stat"><small>SỐ TÀI SẢN</small><strong id="count">0</strong></div>
+ </div>
+
+ <h2>Gia đình VyVy</h2>
+ <div class="family" id="family"></div>
+
+ <h2>Truy cập nhanh</h2>
+ <div class="grid">
+  <button onclick="go('assets')">💎 Tài sản</button>
+  <button onclick="go('history')">📜 Nhật ký</button>
+  <button onclick="go('reports')">📊 Báo cáo</button>
+  <button onclick="go('settings')">🛡️ Bảo mật</button>
+ </div>
+</section>
+
+<!-- TÀI SẢN -->
+<section id="assets" class="page">
+ <h2>💎 Kho tài sản</h2>
+ <div class="card">
+  <h3 class="gold">Cất tài sản mới</h3>
+  <label>Tên tài sản</label>
+  <input id="name" placeholder="Ví dụ: Vàng SJC">
+  <label>Danh mục</label>
+  <select id="category">
+   <option>Tiền mặt</option>
+   <option>Vàng</option>
+   <option>Kim cương</option>
+   <option>Trang sức</option>
+   <option>Bất động sản</option>
+   <option>Giấy tờ</option>
+   <option>Tài sản khác</option>
+  </select>
+  <label>Số lượng</label>
+  <input id="quantity" placeholder="Ví dụ: 5 chỉ">
+  <label>Giá trị (VNĐ)</label>
+  <input id="amount" type="number" min="0" placeholder="Nhập giá trị">
+  <label>Vị trí cất giữ</label>
+  <input id="location" placeholder="Ngăn số 1">
+  <label>Ghi chú</label>
+  <input id="note" placeholder="Thông tin bổ sung">
+  <button class="btn" onclick="saveAsset()">＋ LƯU TÀI SẢN</button>
+  <button class="btn secondary hidden" id="cancelEdit" onclick="cancelEdit()">HỦY SỬA</button>
+ </div>
+ <div class="card">
+  <h3 class="gold">Danh sách tài sản</h3>
+  <div id="assetList"></div>
+ </div>
+</section>
+
+<!-- LỊCH SỬ -->
+<section id="history" class="page">
+ <h2>📜 Nhật ký két sắt</h2>
+ <div class="card" id="logs"></div>
+</section>
+
+<!-- BÁO CÁO -->
+<section id="reports" class="page">
+ <h2>📊 Báo cáo tài sản</h2>
+ <div class="card">
+  <label>Chọn tháng</label>
+  <input id="month" type="month">
+  <button class="btn" onclick="reportMonth()">BÁO CÁO THÁNG</button>
+  <div id="monthReport"></div>
+ </div>
+ <div class="card">
+  <label>Chọn năm</label>
+  <input id="year" type="number" min="2000" max="2100">
+  <button class="btn" onclick="reportYear()">BÁO CÁO NĂM</button>
+  <div id="yearReport"></div>
+ </div>
+ <button class="btn secondary" onclick="exportCSV()">XUẤT DANH SÁCH CSV</button>
+</section>
+
+<!-- BẢO MẬT -->
+<section id="settings" class="page">
+ <h2>🛡️ Trung tâm bảo mật</h2>
+ <div class="card">
+  <h3 class="gold">Đổi mật khẩu</h3>
+  <input id="oldPass" type="password" placeholder="Mật khẩu hiện tại">
+  <input id="newPass" type="password" placeholder="Mật khẩu mới">
+  <button class="btn" onclick="changePassword()">CẬP NHẬT MẬT KHẨU</button>
+ </div>
+ <div class="card">
+  <h3 class="gold">Thành viên gia đình</h3>
+  <div id="familySettings"></div>
+ </div>
+ <div class="card">
+  <h3 class="gold">Két sắt vật lý</h3>
+  <p class="muted">Chưa kết nối thiết bị.</p>
+  <button class="btn secondary" onclick="alert('Cần két hỗ trợ API/SDK chính thức để tích hợp.')">KIỂM TRA KẾT NỐI</button>
+ </div>
+ <button class="btn danger" onclick="logout()">ĐĂNG XUẤT</button>
+</section>
+
+</div>
+</div>
+
+<nav id="nav" class="hidden">
+ <button class="active" onclick="go('home')"><span>⌂</span>Trang chủ</button>
+ <button onclick="go('assets')"><span>◇</span>Tài sản</button>
+ <button onclick="go('history')"><span>▤</span>Nhật ký</button>
+ <button onclick="go('reports')"><span>▥</span>Báo cáo</button>
+ <button onclick="go('settings')"><span>⚙</span>Cài đặt</button>
+</nav>
+
+<script>
+const KEY='ketVyVyDemoData';
+
+const defaults={
+ password:'246810',
+ assets:[],
+ logs:[],
+ family:[
+  {name:'Chủ sở hữu',avatar:'V'},
+  {name:'Bạn đời',avatar:'G'},
+  {name:'Con gái 1',avatar:'1'},
+  {name:'Con gái 2',avatar:'2'}
+ ]
+};
+
+let db;
+try{
+ db=JSON.parse(localStorage.getItem(KEY))||defaults;
+ if(!Array.isArray(db.assets)||!Array.isArray(db.logs)) db=defaults;
+}catch(e){db=defaults}
+
+let editing=null;
+
+function persist(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+}
+
+function money(n){
+ return Number(n||0).toLocaleString('vi-VN')+' ₫';
+}
+
+function dateNow(){
+ return new Date().toLocaleString('vi-VN');
+}
+
+function log(action){
+ db.logs.unshift({
+  action,
+  date:new Date().toISOString()
+ });
+ db.logs=db.logs.slice(0,500);
+ persist();
+}
+
+function login(){
+ let p=document.getElementById('password').value;
+ if(p===db.password){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  log('Đăng nhập thành công');
+  render();
+ }else{
+  document.getElementById('error').textContent='Mật khẩu không đúng!';
+  log('Đăng nhập thất bại');
+  alert('Cảnh báo: Có lần đăng nhập thất bại lúc '+dateNow());
+ }
+}
+
+function logout(){
+ log('Đăng xuất');
+ document.getElementById('main').classList.add('hidden');
+ document.getElementById('nav').classList.add('hidden');
+ document.getElementById('login').classList.remove('hidden');
+ document.getElementById('password').value='';
+}
+
+function go(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',
+ ['home','assets','history','reports','settings'][i]===id));
+ render();
+ window.scrollTo(0,0);
+}
+
+function saveAsset(){
+ let name=document.getElementById('name').value.trim();
+ let amount=Number(document.getElementById('amount').value);
+ if(!name||amount<0||!Number.isFinite(amount)){
+  alert('Vui lòng nhập tên và giá trị hợp lệ.');
+  return;
+ }
+
+ let old=editing===null?null:db.assets[editing];
+
+ let asset={
+  id:old?.id||Date.now(),
+  name,
+  category:document.getElementById('category').value,
+  quantity:document.getElementById('quantity').value,
+  amount,
+  location:document.getElementById('location').value,
+  note:document.getElementById('note').value,
+  storedAt:old?.storedAt||new Date().toISOString(),
+  updatedAt:new Date().toISOString()
+ };
+
+ if(editing===null){
+  db.assets.push(asset);
+  log('Cất tài sản: '+name);
+ }else{
+  db.assets[editing]=asset;
+  log('Chỉnh sửa tài sản: '+name);
+ }
+
+ editing=null;
+ persist();
+ clearForm();
+ render();
+ alert('Đã lưu thông tin tài sản.');
+}
+
+function clearForm(){
+ ['name','quantity','amount','location','note'].forEach(id=>{
+  document.getElementById(id).value='';
+ });
+ document.getElementById('cancelEdit').classList.add('hidden');
+}
+
+function cancelEdit(){
+ editing=null;
+ clearForm();
+}
+
+function editAsset(i){
+ let a=db.assets[i];
+ editing=i;
+ document.getElementById('name').value=a.name;
+ document.getElementById('category').value=a.category;
+ document.getElementById('quantity').value=a.quantity;
+ document.getElementById('amount').value=a.amount;
+ document.getElementById('location').value=a.location;
+ document.getElementById('note').value=a.note;
+ document.getElementById('cancelEdit').classList.remove('hidden');
+ window.scrollTo(0,0);
+}
+
+function deleteAsset(i){
+ if(!confirm('Anh có chắc muốn xóa tài sản này?'))return;
+ let a=db.assets.splice(i,1)[0];
+ log('Xóa tài sản: '+a.name);
+ persist();
+ render();
+}
+
+function render(){
+ let total=db.assets.reduce((s,a)=>s+Number(a.amount),0);
+
+ document.getElementById('total').textContent=money(total);
+ document.getElementById('count').textContent=db.assets.length;
+
+ document.getElementById('assetList').innerHTML=db.assets.length?
+ db.assets.map((a,i)=>`
+ <div class="row">
+  <b>${escapeHTML(a.name)}</b>
+  <div class="gold">${money(a.amount)}</div>
+  <small>${escapeHTML(a.category)} · ${escapeHTML(a.quantity||'')}</small>
+  <small>Ngày cất: ${new Date(a.storedAt).toLocaleString('vi-VN')}</small>
+  <small>Vị trí: ${escapeHTML(a.location||'Chưa khai báo')}</small>
+  <div class="actions">
+   <button onclick="editAsset(${i})">SỬA</button>
+   <button class="danger" onclick="deleteAsset(${i})">XÓA</button>
+  </div>
+ </div>`).join(''):'<p class="muted">Chưa có tài sản. Hãy thêm tài sản đầu tiên.</p>';
+
+ document.getElementById('logs').innerHTML=db.logs.map(l=>`
+ <div class="row">
+  <b>${escapeHTML(l.action)}</b>
+  <small>${new Date(l.date).toLocaleString('vi-VN')}</small>
+ </div>`).join('')||'<p class="muted">Chưa có hoạt động.</p>';
+
+ document.getElementById('family').innerHTML=db.family.map(f=>`
+ <div class="member">
+  <div class="avatar">${escapeHTML(f.avatar)}</div>
+  <small>${escapeHTML(f.name)}</small>
+ </div>`).join('');
+
+ document.getElementById('familySettings').innerHTML=db.family.map((f,i)=>`
+ <div class="row">
+  <b>${escapeHTML(f.name)}</b>
+  <input value="${escapeHTML(f.name)}" onchange="renameFamily(${i},this.value)">
+ </div>`).join('');
+}
+
+function escapeHTML(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function renameFamily(i,name){
+ if(!name.trim())return;
+ db.family[i].name=name.trim();
+ persist();
+ render();
+}
+
+function changePassword(){
+ let old=document.getElementById('oldPass').value;
+ let n=document.getElementById('newPass').value;
+ if(old!==db.password){
+  alert('Mật khẩu hiện tại không đúng.');
+  log('Đổi mật khẩu thất bại');
+  return;
+ }
+ if(n.length<8){
+  alert('Mật khẩu mới phải có ít nhất 8 ký tự.');
+  return;
+ }
+ db.password=n;
+ persist();
+ log('Đã đổi mật khẩu');
+ alert('Đã cập nhật mật khẩu.');
+}
+
+function reportMonth(){
+ let m=document.getElementById('month').value;
+ if(!m)return alert('Chọn tháng cần xem.');
+
+ let list=db.assets.filter(a=>a.storedAt.slice(0,7)===m);
+ let total=list.reduce((s,a)=>s+Number(a.amount),0);
+
+ document.getElementById('monthReport').innerHTML=`
+ <h3 class="gold">BÁO CÁO ${m}</h3>
+ <p>Số tài sản cất trong tháng: <b>${list.length}</b></p>
+ <p>Tổng giá trị khai báo: <b class="gold">${money(total)}</b></p>`;
+}
+
+function reportYear(){
+ let y=document.getElementById('year').value;
+ if(!y)return alert('Nhập năm cần xem.');
+
+ let list=db.assets.filter(a=>a.storedAt.slice(0,4)===String(y));
+ let total=list.reduce((s,a)=>s+Number(a.amount),0);
+
+ document.getElementById('yearReport').innerHTML=`
+ <h3 class="gold">BÁO CÁO NĂM ${y}</h3>
+ <p>Số tài sản cất trong năm: <b>${list.length}</b></p>
+ <p>Tổng giá trị khai báo: <b class="gold">${money(total)}</b></p>`;
+}
+
+function exportCSV(){
+ let rows=[['Tên','Danh mục','Số lượng','Giá trị','Vị trí','Ngày cất']];
+ db.assets.forEach(a=>rows.push([
+  a.name,a.category,a.quantity,a.amount,a.location,
+  new Date(a.storedAt).toLocaleString('vi-VN')
+ ]));
+ let csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ let blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement('a');
+ a.href=url;a.download='Bao-cao-Ket-VyVy.csv';a.click();
+ URL.revokeObjectURL(url);
+}
+
+function updateClock(){
+ document.getElementById('clock').textContent=
+ new Date().toLocaleString('vi-VN',{dateStyle:'full',timeStyle:'medium'});
+}
+setInterval(updateClock,1000);
+updateClock();
+
+let now=new Date();
+document.getElementById('month').value=
+ now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+document.getElementById('year').value=now.getFullYear();
+
+</script>
+</body>
+</html>
